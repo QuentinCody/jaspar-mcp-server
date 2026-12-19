@@ -10,6 +10,7 @@
  */
 
 import type { ApiFetchFn } from "@bio-mcp/shared/codemode/catalog";
+import { isJsonMediaType } from "@bio-mcp/shared/http/response-reader";
 import { jasparFetch } from "./http";
 import { getReleaseMatrix } from "./release-file";
 import { prepareJasparRequest } from "./request";
@@ -31,7 +32,7 @@ export function createJasparApiFetch(): ApiFetchFn {
         const evidence = { response: text, http_status: response.status, content_type: response.headers.get("content-type"), path, params };
         if (!response.ok) fail(`HTTP ${response.status} from JASPAR`, response.status, evidence);
         const contentType = response.headers.get("content-type") || "";
-        if (!contentType.includes("json")) {
+        if (!isJsonMediaType(contentType)) {
             if (params.format === "json") fail("Expected JSON from JASPAR; received a non-JSON response", 502, evidence);
             return { status: response.status, data: text };
         }
